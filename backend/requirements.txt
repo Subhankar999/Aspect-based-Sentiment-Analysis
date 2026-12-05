@@ -1,13 +1,10 @@
---extra-index-url https://download.pytorch.org/whl/cpu
-
 fastapi
 uvicorn
-pydantic
 torch
+transformers
+huggingface_hub
 pandas
 numpy
 joblib
 spacy
-transformers
-huggingface_hub
-python-multipart
+scikit-learn
