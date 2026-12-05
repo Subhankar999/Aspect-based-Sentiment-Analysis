@@ -1,3 +1,4 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 
 fastapi
 uvicorn
@@ -9,3 +10,4 @@ joblib
 spacy
 transformers
 huggingface_hub
+python-multipart
