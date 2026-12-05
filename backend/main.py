@@ -52,7 +52,7 @@ class BiLstm_net(nn.Module):
         return logits
     
 # Model loading
-checkpoint = torch.load(
+state_dict = torch.load(
     MODEL_PATH,
     map_location=device,
     weights_only=True
@@ -61,7 +61,7 @@ tokenizer=AutoTokenizer.from_pretrained('bert_absa_tokenizer')
 label_le=joblib.load('label_encoder.pkl')
         
 model=BiLstm_net(len(label_le.classes_))
-state_dict=torch.load(checkpoint,map_location=device)
+
 model.load_state_dict(state_dict)
 model=model.to(device)
 model.eval()
@@ -70,10 +70,10 @@ def punc_removal(text):
     text=text.lower()
     return text.translate(str.maketrans('','',string.punctuation))
 
+
+nlp=spacy.load('en_core_web_sm')
 def aspect(text): 
     asp=[]
-    nlp=spacy.load('en_core_web_sm')
-
     doc=nlp(text)
     for word in doc:
         if word.pos_ == "NOUN":
@@ -149,7 +149,7 @@ def predict(data:aspect_choice):
         token_type_ids = inp["token_type_ids"].to(device)
         
         with torch.no_grad():
-            output=model.forward(input_ids, attention_mask, token_type_ids)
+            output=model(input_ids, attention_mask, token_type_ids)
             predictions=torch.argmax(output, dim=1).cpu().numpy()
         df['label']=label_le.inverse_transform(predictions)
         return df[['text','aspect','label']]
