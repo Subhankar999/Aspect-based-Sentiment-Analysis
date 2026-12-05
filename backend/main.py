@@ -13,6 +13,9 @@ import io
 import spacy
 from transformers import AutoModel , AutoTokenizer
 from enum import  Enum
+from config import MODEL_PATH
+
+print("Model downloaded at:", MODEL_PATH)
 device=torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 app=FastAPI()
@@ -49,12 +52,16 @@ class BiLstm_net(nn.Module):
         return logits
     
 # Model loading
-
+checkpoint = torch.load(
+    MODEL_PATH,
+    map_location=device,
+    weights_only=True
+)
 tokenizer=AutoTokenizer.from_pretrained('bert_absa_tokenizer')
 label_le=joblib.load('label_encoder.pkl')
         
 model=BiLstm_net(len(label_le.classes_))
-state_dict=torch.load('bert_absa_model.pth',map_location=device)
+state_dict=torch.load(checkpoint,map_location=device)
 model.load_state_dict(state_dict)
 model=model.to(device)
 model.eval()
